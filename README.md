@@ -1,13 +1,13 @@
-# STARFALL SURVEY 3D — 36 worlds, 3 sectors, 3 hulls, 1 eclipse boss, rover landings, 36 specimens, 90 medal tiers
+# STARFALL SURVEY 3D — 48 worlds, 3 sectors, 3 hulls, 1 eclipse boss, rover landings, 48 specimens, 90 medal tiers
 
 [![make.fun · best-space-exploration-game-20261204-1200](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
 [![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/eggyjroot/makefun-space-game-starfall/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
 [![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/eggyjroot/makefun-space-game-starfall/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
 
 
-A complete, offline **3D** space-exploration game in a single HTML file —
-hand-written WebGL engine, no libraries, no network requests. Chart
-**36 worlds across 3 sectors**, push **Deep Scan Gambles** with a rising
+A complete, offline **3D** space-exploration game in nine named source
+modules — hand-written WebGL engine, no libraries, no network requests. Chart
+**48 worlds across 3 sectors**, push **Deep Scan Gambles** with a rising
 chain multiplier, land a **rover** on alien surfaces, out-chart **three
 rival captains**, and break the **Eclipse Warden** guarding the final
 artifact. All names, lore, mechanics and visuals are original.
@@ -48,7 +48,7 @@ Station shop (hulls, crew, crafting) is mouse-driven in the dock panel.
 
 ## Objective
 
-- **Win:** recover all **3 Ancient Artifacts** and chart at least **18 worlds**
+- **Win:** recover all **3 Ancient Artifacts** and chart at least **24 worlds**
   within the 12-day expedition (Endless Drift continues after victory).
 - **Lose:** hull breach, stranded without fuel, or Day 12 ends short of the goal.
 - Artifacts open sector gates: Kepler-442 Reach → Vesperine Drift → Cinder
@@ -89,23 +89,40 @@ Station shop (hulls, crew, crafting) is mouse-driven in the dock panel.
 - **Enemies & weather**: magpie scavenger drones strip uncharted worlds
   (pulse-lock to stop them), ion-veil wraiths drain heat capacity; solar
   storms, ion veils (heat ×2, payout +50%) and void calms (fuel ×0.5).
-- **Collection**: 36 specimens (one per world, rare variants via deep
+- **Collection**: 48 specimens (one per world, rare variants via deep
   banks and rover cores) and 30 medals in Bronze/Silver/Gold tiers —
-  90 tiers in the Star Atlas.
+  90 tiers in the all-sector Star Atlas (every sector's 16 worlds lit as
+  you chart them, with per-sector counts).
+- **Route Ledger forecast**: every plotted course shows distance, fuel
+  forecast, ETA, survey+cargo payout, market multiplier, rival-race risk
+  and a 3-stop route chain with payout bars — the expedition ledger in
+  the HUD tracks worlds/specimens/medals/contracts at a glance.
 - **12-day expedition clock** with end-of-day summaries; modes:
   Expedition, Endless Drift, Daily Seed, Ironman. Projected S/A/B/C rank
   live in the HUD.
 - **Synthesized WebAudio**: engine hum, scan locks, dock clunks, weather
   alarms, boss pulses, win sting, ambient pad — zero audio files.
 - Deterministic screenshot presets: `index.html?shot=1..4` (sector-2
-  poster, Warden boss + Deep Scan, station shipyard/market/crafting/Atlas,
-  rover surface), `?seed=N`, `?mode=expedition|endless|daily|ironman`.
+  poster + Route Ledger, Warden boss + Deep Scan, station shipyard/market/
+  crafting + all-sector Atlas proof, rover surface) — every preset shows
+  mid-expedition progress (contracts part-done, credits earned, medals
+  stamped), `?seed=N`, `?mode=expedition|endless|daily|ironman`.
 
 ## Structure
 
 ```
 main.ts                  build entry — copies game/ to out/, writes dossier.json
-game/index.html          the entire 3D game (HTML + CSS + JS + GLSL, no dependencies)
+game/index.html          page shell + HUD/panel markup (loads the modules below)
+game/style.css           glassmorphism HUD, panels, Atlas, Route Ledger, shop
+game/src/01-boot-world.js      seeded RNG, world generation (3x16 worlds), sectors
+game/src/02-state-economy.js   ship/hulls, market, crew, modules, captains, medals, contracts
+game/src/03-audio.js           synthesized WebAudio (no audio files)
+game/src/04-gl-shaders.js      WebGL setup, matrix math, GLSL programs
+game/src/05-geometry.js        smooth lathe/grid geometry builders, particles
+game/src/06-hud-ledger.js      HUD aggregates, Star Atlas, Route Ledger, shop, input
+game/src/07-gameplay.js        survey loop, Deep Scan Gamble, camera, world update, boss
+game/src/08-render.js          scene render, projected labels, minimap
+game/src/09-rover-shots.js     rover surface ops, screenshot presets, main loop
 screenshots/             real 1920x1080 renders of the running game
 vendor/makefun-game.ts   make.fun kit library (copied unchanged from the kit)
 ```
