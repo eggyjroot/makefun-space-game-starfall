@@ -1,12 +1,15 @@
-// STARFALL SURVEY — a space exploration game (Node 22, standard library only).
-// The game is this directory's game/ folder: one static index.html (Canvas 2D, no library,
-// no network request) that opens in desktop Chrome and plays offline. Pilot the SSV Starfall
-// across Sector Kepler-442: thrust with WASD/arrows or click to set an autopilot course, scan
-// 12 procedural planets, recover 3 Ancient Artifacts, manage fuel, hull, cargo and credits,
-// and refuel or sell cargo at Waystation Meridian. Every discovery lands in the log panel.
-// This program hands the game in: it copies game/ and screenshots/ from beside this file to
-// /output and writes /output/dossier.json, the summary the judge reads, with the vendored
-// make.fun library. Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// STARFALL SURVEY 3D — 12 worlds, 4 anomalies, 1 rival fleet, deep-scan gambles, S-rank atlas
+// (Node 22, standard library only). The game is this directory's game/ folder: one static
+// index.html with a hand-written WebGL 3D engine (custom GLSL procedural planets, nebula sky,
+// primitive-built ship/station, chase camera, particles, synthesized WebAudio) that opens in
+// desktop Chrome and plays offline with no network request. Pilot the SSV Starfall across
+// Sector Kepler-442: thrust with WASD or click to set an autopilot course, run timing-lock
+// surveys on 12 procedural worlds, push Deep Scan Gambles, fill the Star Atlas (12 stamps +
+// 7 medals), work Meridian contracts, out-chart the rival surveyor fleet, recover 3 Ancient
+// Artifacts, and manage fuel, hull, cargo and credits. This program hands the game in: it
+// copies game/ and screenshots/ from beside this file to /output and writes
+// /output/dossier.json, the summary the judge reads, with the vendored make.fun library.
+// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
