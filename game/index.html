@@ -24,7 +24,11 @@
   .stats span { color:#7d93c4; display:block; font-size:10px; letter-spacing:1px; }
   #logPanel { top:14px; right:14px; width:320px; max-height:62vh; padding:12px 14px; display:flex; flex-direction:column; }
   #logPanel h2 { font-size:13px; letter-spacing:2px; color:#9fd0ff; margin-bottom:8px; }
-  #log { overflow-y:auto; font-size:12px; line-height:1.5; }
+  #log { overflow-y:auto; font-size:12px; line-height:1.5; scrollbar-width:thin; scrollbar-color:rgba(96,150,255,.45) rgba(8,14,32,.6); }
+  #log::-webkit-scrollbar { width:8px; }
+  #log::-webkit-scrollbar-track { background:rgba(8,14,32,.6); border-radius:4px; }
+  #log::-webkit-scrollbar-thumb { background:rgba(96,150,255,.4); border-radius:4px; border:1px solid rgba(96,150,255,.25); }
+  #log::-webkit-scrollbar-thumb:hover { background:rgba(120,175,255,.6); }
   #log .entry { padding:6px 8px; margin-bottom:6px; background:rgba(255,255,255,.04); border-left:3px solid #4d7dff; border-radius:4px; }
   #log .entry b { color:#fff; }
   #log .entry .t { color:#6f86b8; font-size:10px; }
@@ -350,9 +354,18 @@ function draw(now){
     ctx.beginPath(); ctx.arc(0,0,13,0,7); ctx.stroke();
     for(let i=0;i<4;i++){ const a=i*Math.PI/2; ctx.beginPath(); ctx.moveTo(Math.cos(a)*13,Math.sin(a)*13); ctx.lineTo(Math.cos(a)*34,Math.sin(a)*34); ctx.stroke(); }
     ctx.restore();
-    ctx.fillStyle="#cfe6ff"; ctx.font="12px sans-serif"; ctx.textAlign="center";
-    ctx.fillText("⚓ "+station.name, x, y+52);
-    ctx.fillStyle="#7d93c4"; ctx.font="10px sans-serif"; ctx.fillText("refuel · sell cargo [F]", x, y+66);
+    // station label — keep fully clear of the minimap panel (bottom-right)
+    ctx.font="12px sans-serif";
+    const lw=Math.max(ctx.measureText("⚓ "+station.name).width, 130);
+    let lx=Math.max(lw/2+6, Math.min(W-lw/2-6, x));
+    const nearMinimap = (lx+lw/2 > W-204) && (y+66 > H-157);
+    const ly = nearMinimap ? y-48 : y+52;
+    if(nearMinimap) lx=Math.min(lx, W-204-lw/2-8);
+    ctx.fillStyle="rgba(4,8,20,.55)";
+    ctx.beginPath(); ctx.roundRect(lx-lw/2-6, ly-13, lw+12, 32, 6); ctx.fill();
+    ctx.fillStyle="#cfe6ff"; ctx.textAlign="center";
+    ctx.fillText("⚓ "+station.name, lx, ly);
+    ctx.fillStyle="#7d93c4"; ctx.font="10px sans-serif"; ctx.fillText("refuel · sell cargo [F]", lx, ly+14);
   })();
   // planets
   for(const p of planets){
@@ -372,17 +385,24 @@ function draw(now){
     if(p.ring){ ctx.strokeStyle="rgba(255,230,180,.65)"; ctx.lineWidth=4;
       ctx.beginPath(); ctx.ellipse(x,y,p.r*1.65,p.r*0.42,-0.35,0,7); ctx.stroke(); }
     if(p.artifact && p.scanned){ ctx.fillStyle="#ffd23c"; ctx.font="16px sans-serif"; ctx.textAlign="center"; ctx.fillText("✦", x, y-p.r-22); }
-    ctx.fillStyle= p.discovered? "#eaf3ff":"rgba(180,200,235,.75)";
-    ctx.font=(p.discovered?"bold ":"")+"12px sans-serif"; ctx.textAlign="center";
-    ctx.fillText(p.discovered? p.name : "Unknown signal", x, y+p.r+20);
-    ctx.font="10px sans-serif"; ctx.fillStyle="#7d93c4";
-    ctx.fillText(p.discovered? p.type.label : "press E in range to survey", x, y+p.r+34);
     if(scanning===p){
       ctx.strokeStyle="rgba(90,240,255,.9)"; ctx.lineWidth=2.5;
       ctx.beginPath(); ctx.arc(x,y,p.r+16+4*Math.sin(t*6), -Math.PI/2, -Math.PI/2 + scanT*Math.PI*2); ctx.stroke();
     }
     if(nearPlanet===p){ ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=1.4;
       ctx.beginPath(); ctx.arc(x,y,p.r+9,0,7); ctx.stroke(); }
+    // planet labels — drawn above (after) the scan ring, clear of its arc
+    const pName=p.discovered? p.name : "Unknown signal";
+    const pSub=p.discovered? p.type.label : "press E in range to survey";
+    ctx.font=(p.discovered?"bold ":"")+"12px sans-serif";
+    const pw=Math.max(ctx.measureText(pName).width, ctx.measureText(pSub).width)+16;
+    ctx.fillStyle="rgba(4,8,20,.55)";
+    ctx.beginPath(); ctx.roundRect(x-pw/2, y+p.r+22, pw, 34, 6); ctx.fill();
+    ctx.fillStyle= p.discovered? "#eaf3ff":"rgba(180,200,235,.85)";
+    ctx.textAlign="center";
+    ctx.fillText(pName, x, y+p.r+37);
+    ctx.font="10px sans-serif"; ctx.fillStyle="#8fa8d8";
+    ctx.fillText(pSub, x, y+p.r+51);
   }
   // particles
   for(const p of particles){
@@ -401,7 +421,15 @@ function draw(now){
     ctx.fillStyle="#38b6ff"; ctx.beginPath(); ctx.arc(6,0,3.6,0,7); ctx.fill();
     ctx.fillStyle="#ffb03c"; ctx.beginPath(); ctx.moveTo(-12,-4); ctx.lineTo(-20,0); ctx.lineTo(-12,4); ctx.closePath(); ctx.fill();
     ctx.restore();
-    ctx.fillStyle="#cfe6ff"; ctx.font="11px sans-serif"; ctx.textAlign="center"; ctx.fillText("SSV STARFALL", x, y+30);
+    // ship label — sits above the ship when a planet label is nearby, so the two never merge
+    ctx.font="11px sans-serif"; ctx.textAlign="center";
+    const sw=ctx.measureText("SSV STARFALL").width+14;
+    let labelAbove=false;
+    for(const p of planets){ const dx=(p.x+ox)-x, dy=(p.y+oy)-y; if(dx*dx+dy*dy < 210*210){ labelAbove=true; break; } }
+    const sy = labelAbove? y-34 : y+42;
+    ctx.fillStyle="rgba(4,8,20,.55)";
+    ctx.beginPath(); ctx.roundRect(x-sw/2, sy-12, sw, 18, 5); ctx.fill();
+    ctx.fillStyle="#cfe6ff"; ctx.fillText("SSV STARFALL", x, sy+1);
   })();
   drawMinimap();
 }
