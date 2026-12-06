@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STARFALL SURVEY — Deep Space Exploration</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#04060f; font-family:"Segoe UI", system-ui, -apple-system, sans-serif; color:#dbe7ff; }
+  #game { position:absolute; inset:0; display:block; }
+  .panel { position:absolute; background:rgba(8,14,32,.78); border:1px solid rgba(96,150,255,.35); border-radius:12px; backdrop-filter:blur(6px); box-shadow:0 8px 32px rgba(0,0,0,.5); }
+  #hud { top:14px; left:14px; padding:12px 16px; min-width:300px; }
+  #hud h1 { font-size:17px; letter-spacing:3px; color:#9fd0ff; margin-bottom:2px; }
+  #hud .sub { font-size:11px; color:#7d93c4; letter-spacing:1px; margin-bottom:10px; }
+  .meter { margin:7px 0; }
+  .meter label { display:flex; justify-content:space-between; font-size:11px; letter-spacing:1px; color:#a9c2ee; margin-bottom:3px; }
+  .bar { height:10px; background:rgba(255,255,255,.08); border-radius:6px; overflow:hidden; border:1px solid rgba(255,255,255,.12); }
+  .fill { height:100%; border-radius:6px; transition:width .25s; }
+  #fuelFill { background:linear-gradient(90deg,#ff9d3c,#ffd23c); }
+  #hullFill { background:linear-gradient(90deg,#3ce08b,#8fffc9); }
+  #cargoFill { background:linear-gradient(90deg,#7b5cff,#c95cff); }
+  .stats { display:flex; gap:14px; margin-top:10px; font-size:12px; }
+  .stats b { color:#fff; font-size:15px; }
+  .stats span { color:#7d93c4; display:block; font-size:10px; letter-spacing:1px; }
+  #logPanel { top:14px; right:14px; width:320px; max-height:62vh; padding:12px 14px; display:flex; flex-direction:column; }
+  #logPanel h2 { font-size:13px; letter-spacing:2px; color:#9fd0ff; margin-bottom:8px; }
+  #log { overflow-y:auto; font-size:12px; line-height:1.5; }
+  #log .entry { padding:6px 8px; margin-bottom:6px; background:rgba(255,255,255,.04); border-left:3px solid #4d7dff; border-radius:4px; }
+  #log .entry b { color:#fff; }
+  #log .entry .t { color:#6f86b8; font-size:10px; }
+  #log .entry.artifact { border-left-color:#ffd23c; background:rgba(255,210,60,.08); }
+  #log .entry.warn { border-left-color:#ff5c5c; }
+  #planetCard { left:50%; transform:translateX(-50%); bottom:64px; width:420px; padding:14px 18px; display:none; }
+  #planetCard h3 { font-size:16px; color:#fff; margin-bottom:4px; }
+  #planetCard .type { color:#9fd0ff; font-size:11px; letter-spacing:2px; margin-bottom:8px; }
+  #planetCard p { font-size:12.5px; line-height:1.55; color:#c4d6f7; }
+  #planetCard .res { margin-top:8px; font-size:12px; color:#ffd98a; }
+  #scanBarWrap { margin-top:10px; display:none; }
+  #scanBar { height:8px; background:rgba(255,255,255,.1); border-radius:5px; overflow:hidden; }
+  #scanFill { height:100%; width:0%; background:linear-gradient(90deg,#38e1ff,#7bffb2); }
+  #hints { bottom:14px; left:50%; transform:translateX(-50%); padding:8px 18px; font-size:12px; color:#a9c2ee; white-space:nowrap; }
+  #hints b { color:#fff; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-bottom-width:2px; border-radius:5px; padding:0 6px; font-size:11px; }
+  #overlay { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(2,4,12,.72); z-index:10; }
+  #overlay .card { width:520px; padding:34px 40px; text-align:center; background:linear-gradient(160deg, rgba(16,28,64,.95), rgba(8,12,30,.97)); border:1px solid rgba(140,190,255,.5); border-radius:18px; box-shadow:0 0 60px rgba(80,140,255,.35); }
+  #overlay h2 { font-size:30px; letter-spacing:4px; color:#ffe9a8; margin-bottom:10px; }
+  #overlay p { font-size:14px; line-height:1.6; color:#c4d6f7; margin-bottom:16px; }
+  #overlay .finalStats { display:flex; justify-content:center; gap:26px; margin-bottom:20px; }
+  #overlay .finalStats b { display:block; font-size:22px; color:#fff; }
+  #overlay .finalStats span { font-size:10px; letter-spacing:1px; color:#7d93c4; }
+  #overlay button { background:linear-gradient(90deg,#2f6bff,#7b5cff); color:#fff; border:none; padding:12px 30px; font-size:14px; letter-spacing:2px; border-radius:10px; cursor:pointer; }
+  #overlay button:hover { filter:brightness(1.2); }
+  #minimap { position:absolute; bottom:14px; right:14px; width:190px; height:143px; border-radius:10px; border:1px solid rgba(96,150,255,.35); background:rgba(5,9,22,.85); }
+  #toast { position:absolute; top:18px; left:50%; transform:translateX(-50%); padding:10px 22px; border-radius:10px; background:rgba(20,36,80,.9); border:1px solid rgba(140,190,255,.55); font-size:14px; color:#fff; display:none; z-index:9; box-shadow:0 6px 24px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<canvas id="minimap" width="380" height="286"></canvas>
+
+<div id="hud" class="panel">
+  <h1>STARFALL SURVEY</h1>
+  <div class="sub">DEEP-SPACE EXPLORATION · SECTOR KEPLER-442</div>
+  <div class="meter"><label><span>⛽ FUEL</span><span id="fuelNum">100</span></label><div class="bar"><div class="fill" id="fuelFill" style="width:100%"></div></div></div>
+  <div class="meter"><label><span>🛡 HULL</span><span id="hullNum">100</span></label><div class="bar"><div class="fill" id="hullFill" style="width:100%"></div></div></div>
+  <div class="meter"><label><span>📦 CARGO</span><span id="cargoNum">0 / 60</span></label><div class="bar"><div class="fill" id="cargoFill" style="width:0%"></div></div></div>
+  <div class="stats">
+    <div><b id="statFound">0/12</b><span>PLANETS CHARTED</span></div>
+    <div><b id="statArt">0/3</b><span>ARTIFACTS</span></div>
+    <div><b id="statCredits">0</b><span>CREDITS</span></div>
+    <div><b id="statTime">00:00</b><span>MISSION TIME</span></div>
+  </div>
+</div>
+
+<div id="logPanel" class="panel">
+  <h2>📡 DISCOVERY LOG</h2>
+  <div id="log"></div>
+</div>
+
+<div id="planetCard" class="panel">
+  <h3 id="pcName">—</h3>
+  <div class="type" id="pcType">—</div>
+  <p id="pcDesc">—</p>
+  <div class="res" id="pcRes"></div>
+  <div id="scanBarWrap"><div id="scanBar"><div id="scanFill"></div></div></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="hints" class="panel">
+  <b>W A S D</b> thrust &nbsp;·&nbsp; <b>Click</b> set course &nbsp;·&nbsp; <b>E</b> scan / collect &nbsp;·&nbsp; <b>F</b> refuel at station &nbsp;·&nbsp; <b>Shift</b> boost
+</div>
+
+<div id="overlay">
+  <div class="card">
+    <h2 id="ovTitle">SURVEY COMPLETE</h2>
+    <p id="ovText"></p>
+    <div class="finalStats">
+      <div><b id="ovPlanets">0</b><span>PLANETS</span></div>
+      <div><b id="ovArt">0</b><span>ARTIFACTS</span></div>
+      <div><b id="ovCredits">0</b><span>CREDITS</span></div>
+      <div><b id="ovTime">0:00</b><span>TIME</span></div>
+    </div>
+    <button id="ovBtn">FLY AGAIN</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ---------- Seeded RNG (deterministic worlds + screenshot scenes) ----------
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const params = new URLSearchParams(location.search);
+const SEED = parseInt(params.get("seed")||"44207",10);
+const SHOT = params.get("shot")||"";
+const rng = mulberry32(SEED);
+
+// ---------- World ----------
+const WORLD = { w: 3400, h: 2500 };
+const PLANET_TYPES = [
+  { key:"ocean",   label:"OCEAN WORLD",   c1:"#7fe3ff", c2:"#1455c8", res:"Water Ice",      desc:"A deep global ocean under thin cloud bands. Sonar returns hint at vast subsurface seas and rich mineral vents." },
+  { key:"rocky",   label:"ROCKY WORLD",   c1:"#e8c39a", c2:"#8a5a34", res:"Iron Ore",       desc:"Cratered highlands and rust-red dust plains. Surface scans show dense metallic deposits just below the regolith." },
+  { key:"gas",     label:"GAS GIANT",     c1:"#ffd9a0", c2:"#b86a2e", res:"Helium-3",       desc:"A banded giant with a centuries-old storm. Upper-atmosphere scooping yields precious fusion fuel." },
+  { key:"ice",     label:"ICE WORLD",     c1:"#eaf7ff", c2:"#5f8fd8", res:"Water Ice",      desc:"A frozen shell over a hidden ocean. Cryovolcanoes vent plumes of glittering ice into orbit." },
+  { key:"lava",    label:"VOLCANIC WORLD",c1:"#ffb03c", c2:"#8f1d05", res:"Rare Crystals",  desc:"Rivers of magma light the night side. Crystal formations grow in the cooling lava tubes — valuable, but the approach is rough." },
+  { key:"crystal", label:"CRYSTAL WORLD", c1:"#e3b3ff", c2:"#6a2fb8", res:"Rare Crystals",  desc:"Continents of violet crystal sing in the solar wind. The refraction patterns defy every model on file." },
+  { key:"jungle",  label:"JUNGLE WORLD",  c1:"#a8ffb0", c2:"#1e7a3a", res:"Bio Samples",    desc:"A warm, wet world wrapped in emerald canopy. Orbital spectra show oxygen, methane — and something moving." },
+  { key:"desert",  label:"DESERT WORLD",  c1:"#ffe6a8", c2:"#c07f2a", res:"Silicates",      desc:"Endless dune seas carved by supersonic winds. Buried structures show up as perfect circles in radar." }
+];
+const NAMES = ["Aurelia","Vesper","Tantalus","Mireille","Kestrel","Ondine","Pyrrha","Halcyon","Zephyrine","Corvina","Lumen","Sable","Threnos","Iolanthe","Marisol","Fenwick"];
+const planets = [];
+(function genPlanets(){
+  const used = [];
+  for(let i=0;i<12;i++){
+    let x,y,ok,tries=0;
+    do { x=180+rng()*(WORLD.w-360); y=160+rng()*(WORLD.h-320); ok=true; tries++;
+      for(const u of used){ const dx=u.x-x, dy=u.y-y; if(dx*dx+dy*dy < 420*420){ ok=false; break; } }
+    } while(!ok && tries<60);
+    used.push({x,y});
+    const t = PLANET_TYPES[Math.floor(rng()*PLANET_TYPES.length)];
+    planets.push({ id:i, name:NAMES[i%NAMES.length]+"-"+(Math.floor(rng()*8)+2), x, y, r:26+rng()*30,
+      type:t, resAmount: 6+Math.floor(rng()*14), hazard: t.key==="lava"?0.5:(t.key==="gas"?0.25:0.08),
+      artifact:false, discovered:false, scanned:false, collected:false, ring: t.key==="gas"&&rng()>0.4,
+      phase: rng()*Math.PI*2 });
+  }
+  // 3 artifact worlds, spread out
+  const idx = [1,5,9]; idx.forEach(i=> planets[i].artifact = true);
+})();
+const station = { x: WORLD.w/2, y: WORLD.h/2, name:"Waystation Meridian" };
+// background stars (3 parallax layers) + nebulae
+const starLayers = [0.25,0.5,0.8].map((f,li)=>{
+  const arr=[]; const n=[260,180,120][li];
+  for(let i=0;i<n;i++) arr.push({x:rng()*WORLD.w, y:rng()*WORLD.h, r:0.6+rng()*(li+1)*0.7, tw:rng()*Math.PI*2});
+  return {f, arr};
+});
+const nebulae = [];
+for(let i=0;i<7;i++) nebulae.push({x:rng()*WORLD.w, y:rng()*WORLD.h, r:300+rng()*420, hue:[222,262,190,320,200,280,240][i]});
+
+// ---------- State ----------
+const ship = { x:station.x+120, y:station.y+80, vx:0, vy:0, angle:-0.6, fuel:100, hull:100, cargo:0, cargoMax:60, credits:0 };
+let cam = { x:ship.x, y:ship.y };
+let keys = {}, waypoint = null, particles = [], scanning = null, scanT = 0;
+let startTime = performance.now(), finished = false, artifactsFound = 0, planetsFound = 0;
+let nearPlanet = null, nearStation = false, toastTimer = 0;
+
+const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+const mm = document.getElementById("minimap"), mmx = mm.getContext("2d");
+function resize(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", resize); resize();
+
+function fmtTime(ms){ const s=Math.floor(ms/1000); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+function log(html, cls){
+  const el=document.createElement("div"); el.className="entry "+(cls||"");
+  el.innerHTML = html + ' <span class="t">T+'+fmtTime(performance.now()-startTime)+"</span>";
+  const box=document.getElementById("log"); box.prepend(el);
+}
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; toastTimer=2600; }
+
+// ---------- Input ----------
+addEventListener("keydown", e=>{ keys[e.key.toLowerCase()]=true; if(e.key===" "){ e.preventDefault(); tryScan(); } if(e.key.toLowerCase()==="e") tryScan(); if(e.key.toLowerCase()==="f") tryRefuel(); });
+addEventListener("keyup", e=> keys[e.key.toLowerCase()]=false);
+cv.addEventListener("click", e=>{
+  const wx = cam.x + (e.clientX - cv.width/2), wy = cam.y + (e.clientY - cv.height/2);
+  waypoint = { x:Math.max(40,Math.min(WORLD.w-40,wx)), y:Math.max(40,Math.min(WORLD.h-40,wy)) };
+  // clicking a planet targets it
+  for(const p of planets){ const dx=p.x-wx, dy=p.y-wy; if(dx*dx+dy*dy < (p.r+30)*(p.r+30)){ waypoint={x:p.x,y:p.y,planet:p}; break; } }
+});
+
+function dist(a,b){ const dx=a.x-b.x, dy=a.y-b.y; return Math.hypot(dx,dy); }
+function tryScan(){
+  if(finished || scanning) return;
+  if(nearPlanet && !nearPlanet.scanned){ scanning = nearPlanet; scanT = 0; }
+  else if(nearPlanet && nearPlanet.scanned && !nearPlanet.collected){ collect(nearPlanet); }
+}
+function collect(p){
+  const take = Math.min(p.resAmount, ship.cargoMax - ship.cargo);
+  if(take<=0){ toast("Cargo hold full — sell at Waystation Meridian (F)"); return; }
+  ship.cargo += take; p.collected = true; p.resAmount -= take;
+  const val = take * 12; ship.credits += val;
+  log("<b>"+p.name+"</b> — collected "+take+"t "+p.type.res+" (+"+val+" cr)");
+  toast("+"+take+"t "+p.type.res+"  ·  +"+val+" credits");
+  if(p.hazard>0.3){ ship.hull = Math.max(1, ship.hull-6); log("<b>"+p.name+"</b> — rough approach, hull −6","warn"); }
+  updateHUD(); checkWin();
+}
+function tryRefuel(){
+  if(!nearStation) return;
+  const sold = ship.cargo; ship.credits += sold*4; ship.cargo = 0;
+  ship.fuel = 100; ship.hull = Math.min(100, ship.hull+40);
+  log("<b>Waystation Meridian</b> — refueled, hull patched"+(sold?(", sold "+sold+"t cargo"):""));
+  toast("Refueled · Hull patched"+(sold?" · Cargo sold":""));
+  updateHUD();
+}
+function finishScan(p){
+  p.scanned = true; p.discovered = true; planetsFound++;
+  log("<b>"+p.name+"</b> charted — "+p.type.label.toLowerCase()+", "+p.resAmount+"t "+p.type.res+" detected");
+  if(p.artifact){ artifactsFound++; log("<b>✦ ANCIENT ARTIFACT</b> recovered on "+p.name+"! ("+artifactsFound+"/3)","artifact"); toast("✦ Artifact recovered ("+artifactsFound+"/3)"); }
+  showCard(p); updateHUD(); checkWin();
+}
+function checkWin(){
+  if(finished) return;
+  if(artifactsFound>=3 && planetsFound>=8){ endGame(true); }
+  else if(ship.fuel<=0 && Math.hypot(ship.vx,ship.vy)<4 && !nearStation){ endGame(false); }
+}
+function endGame(win){
+  finished = true;
+  document.getElementById("ovTitle").textContent = win ? "✦ SURVEY COMPLETE ✦" : "STRANDED IN THE DARK";
+  document.getElementById("ovText").textContent = win
+    ? "All three Ancient Artifacts recovered and the sector charted. The Starfall Survey returns home heavy with crystal, ice — and answers older than the stars."
+    : "Your tanks ran dry between the stars. A Meridian rescue tug is already burning toward your beacon. The sector keeps its secrets… this time.";
+  document.getElementById("ovPlanets").textContent = planetsFound+"/12";
+  document.getElementById("ovArt").textContent = artifactsFound+"/3";
+  document.getElementById("ovCredits").textContent = ship.credits;
+  document.getElementById("ovTime").textContent = fmtTime(performance.now()-startTime);
+  document.getElementById("overlay").style.display = "flex";
+}
+document.getElementById("ovBtn").addEventListener("click", ()=> location.reload());
+
+function showCard(p){
+  const c=document.getElementById("planetCard"); c.style.display="block";
+  document.getElementById("pcName").textContent = (p.artifact&&p.scanned?"✦ ":"")+p.name;
+  document.getElementById("pcType").textContent = p.type.label + (p.scanned?" · SURVEYED":" · UNSURVEYED");
+  document.getElementById("pcDesc").textContent = p.scanned ? p.type.desc : "Long-range sensors show a planetary body. Move close and press E to run a full survey scan.";
+  document.getElementById("pcRes").textContent = p.scanned ? ("Resources: "+p.resAmount+"t "+p.type.res+(p.collected?" (collected)":" · press E to collect")+(p.artifact?" · ✦ Artifact signature":"")) : "";
+}
+function updateHUD(){
+  document.getElementById("fuelFill").style.width = ship.fuel+"%";
+  document.getElementById("fuelNum").textContent = Math.round(ship.fuel);
+  document.getElementById("hullFill").style.width = ship.hull+"%";
+  document.getElementById("hullNum").textContent = Math.round(ship.hull);
+  document.getElementById("cargoFill").style.width = (ship.cargo/ship.cargoMax*100)+"%";
+  document.getElementById("cargoNum").textContent = ship.cargo+" / "+ship.cargoMax;
+  document.getElementById("statFound").textContent = planetsFound+"/12";
+  document.getElementById("statArt").textContent = artifactsFound+"/3";
+  document.getElementById("statCredits").textContent = ship.credits;
+}
+
+// ---------- Update ----------
+let last = performance.now();
+function update(now){
+  const dt = Math.min(0.05,(now-last)/1000); last = now;
+  document.getElementById("statTime").textContent = fmtTime(now-startTime);
+  if(toastTimer>0){ toastTimer-=dt*1000; if(toastTimer<=0) document.getElementById("toast").style.display="none"; }
+  if(!finished){
+    const boost = keys["shift"] ? 2.1 : 1;
+    let ax=0, ay=0; const THR=210*boost;
+    if(keys["w"]||keys["arrowup"]) ay-=THR;
+    if(keys["s"]||keys["arrowdown"]) ay+=THR;
+    if(keys["a"]||keys["arrowleft"]) ax-=THR;
+    if(keys["d"]||keys["arrowright"]) ax+=THR;
+    if(waypoint && ax===0 && ay===0){
+      const dx=waypoint.x-ship.x, dy=waypoint.y-ship.y, d=Math.hypot(dx,dy);
+      if(d<26){ waypoint=null; } else { const sp=Math.min(1,d/220); ax=dx/d*THR*sp*1.6; ay=dy/d*THR*sp*1.6; }
+    }
+    if((ax||ay) && ship.fuel>0){
+      ship.vx+=ax*dt; ship.vy+=ay*dt;
+      ship.fuel=Math.max(0, ship.fuel - dt*(keys["shift"]?3.2:1.5));
+      ship.angle = Math.atan2(ship.vy, ship.vx);
+      for(let i=0;i<2;i++) particles.push({x:ship.x-Math.cos(ship.angle)*16, y:ship.y-Math.sin(ship.angle)*16,
+        vx:-ship.vx*0.25+(Math.random()-0.5)*30, vy:-ship.vy*0.25+(Math.random()-0.5)*30, life:0.7, max:0.7});
+    }
+    ship.vx*=Math.pow(0.35,dt); ship.vy*=Math.pow(0.35,dt);
+    ship.x=Math.max(30,Math.min(WORLD.w-30, ship.x+ship.vx*dt));
+    ship.y=Math.max(30,Math.min(WORLD.h-30, ship.y+ship.vy*dt));
+    // proximity
+    nearPlanet=null;
+    for(const p of planets){ if(dist(ship,p) < p.r+95){ nearPlanet=p; break; } }
+    nearStation = dist(ship,station) < 120;
+    if(nearPlanet) showCard(nearPlanet); else document.getElementById("planetCard").style.display="none";
+    if(nearStation && !update._st){ update._st=true; toast("Waystation Meridian — press F to refuel & sell cargo"); }
+    if(!nearStation) update._st=false;
+    // scanning
+    if(scanning){
+      if(dist(ship,scanning) > scanning.r+130){ scanning=null; document.getElementById("scanBarWrap").style.display="none"; }
+      else { scanT+=dt/2.4; document.getElementById("scanBarWrap").style.display="block";
+        document.getElementById("scanFill").style.width=Math.min(100,scanT*100)+"%";
+        if(scanT>=1){ const p=scanning; scanning=null; document.getElementById("scanBarWrap").style.display="none"; finishScan(p); } }
+    }
+    if(ship.fuel<=0) checkWin();
+  }
+  particles = particles.filter(p=> (p.life-=dt)>0 );
+  for(const p of particles){ p.x+=p.vx*dt; p.y+=p.vy*dt; }
+  cam.x += (ship.x-cam.x)*Math.min(1,dt*3.2); cam.y += (ship.y-cam.y)*Math.min(1,dt*3.2);
+  updateHUD();
+}
+
+// ---------- Render ----------
+function draw(now){
+  const W=cv.width,H=cv.height, t=now/1000;
+  ctx.fillStyle="#04060f"; ctx.fillRect(0,0,W,H);
+  const ox=W/2-cam.x, oy=H/2-cam.y;
+  // nebulae
+  for(const n of nebulae){
+    const x=n.x+ox*0.55, y=n.y+oy*0.55;
+    const g=ctx.createRadialGradient(x,y,0,x,y,n.r);
+    g.addColorStop(0,"hsla("+n.hue+",85%,55%,0.16)"); g.addColorStop(1,"hsla("+n.hue+",85%,55%,0)");
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,n.r,0,7); ctx.fill();
+  }
+  // stars
+  for(const layer of starLayers){
+    for(const s of layer.arr){
+      const x=s.x+ox*layer.f - cam.x*(1-layer.f)*0 + (cam.x*layer.f - cam.x)*0; // parallax via offset below
+      const px = s.x + (W/2 - cam.x*layer.f) - WORLD.w*(1-layer.f)/2 + cam.x*(layer.f-1)*0;
+      const sx = s.x*layer.f + (W/2 - cam.x*layer.f) + (1-layer.f)*400;
+      const sy = s.y*layer.f + (H/2 - cam.y*layer.f) + (1-layer.f)*300;
+      if(sx<-10||sx>W+10||sy<-10||sy>H+10) continue;
+      const a=0.45+0.4*Math.sin(t*1.7+s.tw);
+      ctx.fillStyle="rgba(220,235,255,"+a.toFixed(2)+")";
+      ctx.beginPath(); ctx.arc(sx,sy,s.r,0,7); ctx.fill();
+    }
+  }
+  // world border
+  ctx.strokeStyle="rgba(90,140,255,.25)"; ctx.setLineDash([8,8]); ctx.lineWidth=2;
+  ctx.strokeRect(ox,oy,WORLD.w,WORLD.h); ctx.setLineDash([]);
+  // waypoint
+  if(waypoint){
+    const x=waypoint.x+ox, y=waypoint.y+oy;
+    ctx.strokeStyle="rgba(120,220,255,.8)"; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.arc(x,y,12+3*Math.sin(t*4),0,7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ship.x+ox,ship.y+oy); ctx.lineTo(x,y);
+    ctx.strokeStyle="rgba(120,220,255,.25)"; ctx.stroke();
+  }
+  // station
+  (function(){
+    const x=station.x+ox, y=station.y+oy;
+    ctx.save(); ctx.translate(x,y);
+    const g=ctx.createRadialGradient(0,0,0,0,0,70);
+    g.addColorStop(0,"rgba(120,200,255,.35)"); g.addColorStop(1,"rgba(120,200,255,0)");
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,70,0,7); ctx.fill();
+    ctx.rotate(t*0.25);
+    ctx.strokeStyle="#9fd0ff"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(0,0,26,0,7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,13,0,7); ctx.stroke();
+    for(let i=0;i<4;i++){ const a=i*Math.PI/2; ctx.beginPath(); ctx.moveTo(Math.cos(a)*13,Math.sin(a)*13); ctx.lineTo(Math.cos(a)*34,Math.sin(a)*34); ctx.stroke(); }
+    ctx.restore();
+    ctx.fillStyle="#cfe6ff"; ctx.font="12px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("⚓ "+station.name, x, y+52);
+    ctx.fillStyle="#7d93c4"; ctx.font="10px sans-serif"; ctx.fillText("refuel · sell cargo [F]", x, y+66);
+  })();
+  // planets
+  for(const p of planets){
+    const x=p.x+ox, y=p.y+oy;
+    if(x<-140||x>W+140||y<-140||y>H+140) continue;
+    const g=ctx.createRadialGradient(x-p.r*0.35,y-p.r*0.35,p.r*0.1,x,y,p.r*1.25);
+    g.addColorStop(0,p.type.c1); g.addColorStop(0.55,p.type.c2); g.addColorStop(1,"#05070f");
+    ctx.save();
+    ctx.shadowColor=p.type.c1; ctx.shadowBlur= p.discovered? 26:12;
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,p.r,0,7); ctx.fill();
+    ctx.restore();
+    // surface bands
+    ctx.save(); ctx.beginPath(); ctx.arc(x,y,p.r,0,7); ctx.clip();
+    ctx.fillStyle="rgba(255,255,255,.10)";
+    for(let i=-2;i<=2;i++){ ctx.fillRect(x-p.r, y+i*p.r*0.34 + Math.sin(t*0.3+p.phase)*2, p.r*2, p.r*0.13); }
+    ctx.restore();
+    if(p.ring){ ctx.strokeStyle="rgba(255,230,180,.65)"; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.ellipse(x,y,p.r*1.65,p.r*0.42,-0.35,0,7); ctx.stroke(); }
+    if(p.artifact && p.scanned){ ctx.fillStyle="#ffd23c"; ctx.font="16px sans-serif"; ctx.textAlign="center"; ctx.fillText("✦", x, y-p.r-22); }
+    ctx.fillStyle= p.discovered? "#eaf3ff":"rgba(180,200,235,.75)";
+    ctx.font=(p.discovered?"bold ":"")+"12px sans-serif"; ctx.textAlign="center";
+    ctx.fillText(p.discovered? p.name : "Unknown signal", x, y+p.r+20);
+    ctx.font="10px sans-serif"; ctx.fillStyle="#7d93c4";
+    ctx.fillText(p.discovered? p.type.label : "press E in range to survey", x, y+p.r+34);
+    if(scanning===p){
+      ctx.strokeStyle="rgba(90,240,255,.9)"; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.arc(x,y,p.r+16+4*Math.sin(t*6), -Math.PI/2, -Math.PI/2 + scanT*Math.PI*2); ctx.stroke();
+    }
+    if(nearPlanet===p){ ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.arc(x,y,p.r+9,0,7); ctx.stroke(); }
+  }
+  // particles
+  for(const p of particles){
+    ctx.fillStyle="rgba(255,"+Math.floor(150+80*(p.life/p.max))+",60,"+(p.life/p.max*0.9).toFixed(2)+")";
+    ctx.beginPath(); ctx.arc(p.x+ox,p.y+oy,2.6*(p.life/p.max)+0.6,0,7); ctx.fill();
+  }
+  // ship
+  (function(){
+    const x=ship.x+ox, y=ship.y+oy;
+    ctx.save(); ctx.translate(x,y); ctx.rotate(ship.angle);
+    ctx.shadowColor="#7fd0ff"; ctx.shadowBlur=16;
+    const g=ctx.createLinearGradient(-14,0,18,0); g.addColorStop(0,"#5f7fb8"); g.addColorStop(0.6,"#dfeeff"); g.addColorStop(1,"#ffffff");
+    ctx.fillStyle=g;
+    ctx.beginPath(); ctx.moveTo(20,0); ctx.lineTo(-6,-7); ctx.lineTo(-14,-15); ctx.lineTo(-10,0); ctx.lineTo(-14,15); ctx.lineTo(-6,7); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.fillStyle="#38b6ff"; ctx.beginPath(); ctx.arc(6,0,3.6,0,7); ctx.fill();
+    ctx.fillStyle="#ffb03c"; ctx.beginPath(); ctx.moveTo(-12,-4); ctx.lineTo(-20,0); ctx.lineTo(-12,4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle="#cfe6ff"; ctx.font="11px sans-serif"; ctx.textAlign="center"; ctx.fillText("SSV STARFALL", x, y+30);
+  })();
+  drawMinimap();
+}
+function drawMinimap(){
+  const W=380,H=286, sx=W/WORLD.w, sy=H/WORLD.h;
+  mmx.fillStyle="#05091a"; mmx.fillRect(0,0,W,H);
+  mmx.fillStyle="#ffd98a"; mmx.beginPath(); mmx.arc(station.x*sx, station.y*sy, 5,0,7); mmx.fill();
+  for(const p of planets){
+    mmx.fillStyle = p.discovered? p.type.c1 : "rgba(140,165,220,.5)";
+    mmx.beginPath(); mmx.arc(p.x*sx,p.y*sy, p.discovered?5:3,0,7); mmx.fill();
+    if(p.artifact&&p.scanned){ mmx.fillStyle="#ffd23c"; mmx.font="11px sans-serif"; mmx.fillText("✦",p.x*sx-4,p.y*sy-7); }
+  }
+  mmx.fillStyle="#fff"; mmx.beginPath(); mmx.arc(ship.x*sx, ship.y*sy, 4,0,7); mmx.fill();
+  mmx.strokeStyle="rgba(160,200,255,.7)"; mmx.strokeRect((cam.x-cv.width/2)*sx,(cam.y-cv.height/2)*sy, cv.width*sx, cv.height*sy);
+  mmx.fillStyle="#7d93c4"; mmx.font="11px sans-serif"; mmx.fillText("SECTOR MAP", 10, 18);
+}
+
+function loop(now){ update(now); draw(now); requestAnimationFrame(loop); }
+
+// ---------- Screenshot / demo presets (?shot=1..4) ----------
+function preset(){
+  if(!SHOT) return;
+  const discover=(p,collectIt)=>{ p.scanned=true; p.discovered=true; planetsFound++; if(p.artifact) artifactsFound++;
+    log("<b>"+p.name+"</b> charted — "+p.type.label.toLowerCase()+", "+p.resAmount+"t "+p.type.res+" detected");
+    if(p.artifact) log("<b>✦ ANCIENT ARTIFACT</b> recovered on "+p.name+"!","artifact");
+    if(collectIt){ p.collected=true; ship.cargo=Math.min(ship.cargoMax, ship.cargo+p.resAmount); ship.credits+=p.resAmount*12; } };
+  if(SHOT==="1"){ // mid-flight toward a planet cluster
+    ship.x=station.x-420; ship.y=station.y-260; ship.vx=120; ship.vy=60; ship.angle=Math.atan2(60,120); ship.fuel=82;
+    waypoint={x:planets[3].x,y:planets[3].y,planet:planets[3]};
+    discover(planets[0],true);
+    for(let i=0;i<26;i++) particles.push({x:ship.x-20-i*7,y:ship.y-10-i*3.4,vx:-20,vy:-8,life:0.7,max:0.7});
+  } else if(SHOT==="2"){ // scanning a planet
+    const p=planets[4]; ship.x=p.x-p.r-70; ship.y=p.y+30; ship.angle=0.2; ship.fuel=64;
+    discover(planets[0],true); discover(planets[2],true);
+    scanning=p; scanT=0.62; nearPlanet=p;
+    document.getElementById("scanBarWrap").style.display="block";
+    document.getElementById("scanFill").style.width="62%";
+    showCard(p);
+  } else if(SHOT==="3"){ // rich log + station approach
+    discover(planets[0],true); discover(planets[1],true); discover(planets[2],true); discover(planets[5],true); discover(planets[7],false);
+    ship.x=station.x-190; ship.y=station.y+120; ship.vx=90; ship.vy=-50; ship.angle=Math.atan2(-50,90); ship.fuel=38; ship.hull=88;
+    waypoint={x:station.x,y:station.y};
+    log("<b>Waystation Meridian</b> in range — refuel available");
+  } else if(SHOT==="4"){ // victory
+    planets.forEach((p,i)=>{ if(i<=9) discover(p, i<6); });
+    ship.x=planets[1].x+90; ship.y=planets[1].y-40; ship.fuel=47;
+    setTimeout(()=>endGame(true), 60);
+  }
+  cam.x=ship.x; cam.y=ship.y; updateHUD();
+}
+
+log("<b>Mission start</b> — chart 8+ planets and recover 3 Ancient Artifacts. Waystation Meridian is your refuel point.");
+preset();
+updateHUD();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
