@@ -1,4 +1,4 @@
-# STARFALL SURVEY 3D — 48 worlds, 3 sectors, 3 hulls, 1 eclipse boss, rover landings, 48 specimens, 90 medal tiers
+# STARFALL SURVEY 3D — 80 worlds, 4 sectors, 3 hulls, 1 eclipse boss, rover landings, 80 specimens, 114 medal tiers
 
 [![make.fun · best-space-exploration-game-20261204-1200](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
 [![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/eggyjroot/makefun-space-game-starfall/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
@@ -7,7 +7,7 @@
 
 A complete, offline **3D** space-exploration game in nine named source
 modules — hand-written WebGL engine, no libraries, no network requests. Chart
-**48 worlds across 3 sectors**, push **Deep Scan Gambles** with a rising
+**80 worlds across 4 sectors**, push **Deep Scan Gambles** with a rising
 chain multiplier, land a **rover** on alien surfaces, out-chart **three
 rival captains**, and break the **Eclipse Warden** guarding the final
 artifact. All names, lore, mechanics and visuals are original.
@@ -48,11 +48,11 @@ Station shop (hulls, crew, crafting) is mouse-driven in the dock panel.
 
 ## Objective
 
-- **Win:** recover all **3 Ancient Artifacts** and chart at least **24 worlds**
+- **Win:** recover all **4 Ancient Artifacts** and chart at least **40 worlds**
   within the 12-day expedition (Endless Drift continues after victory).
 - **Lose:** hull breach, stranded without fuel, or Day 12 ends short of the goal.
-- Artifacts open sector gates: Kepler-442 Reach → Vesperine Drift → Cinder
-  Expanse, where the Eclipse Warden seals Artifact III.
+- Artifacts open sector gates: Kepler-442 Reach → Vesperine Drift → Halcyon
+  Veil → Cinder Expanse, where the Eclipse Warden seals Artifact IV.
 - Fuel, lane wear, market prices and three rival captains make every route
   a decision. Claimed worlds pay half.
 
@@ -73,7 +73,7 @@ Station shop (hulls, crew, crafting) is mouse-driven in the dock panel.
 - **Boss — the Eclipse Warden**: scan-lock 3 orbiting shield nodes while
   dodging telegraphed eclipse pulses at speed, then channel its exposed
   core under pressure. HP bar + glowing nodes.
-- **Rover landings**: 3 landable worlds with procedural heightfield terrain
+- **Rover landings**: 4 landable worlds with procedural heightfield terrain
   (lava pools, crystal flats, ocean shores), six-wheel rover, 3 sample
   cores each, your ship holding orbit overhead.
 - **3 hulls**: SSV Starfall (Surveyor), Mule of Meridian (Prospector —
@@ -89,14 +89,15 @@ Station shop (hulls, crew, crafting) is mouse-driven in the dock panel.
 - **Enemies & weather**: magpie scavenger drones strip uncharted worlds
   (pulse-lock to stop them), ion-veil wraiths drain heat capacity; solar
   storms, ion veils (heat ×2, payout +50%) and void calms (fuel ×0.5).
-- **Collection**: 48 specimens (one per world, rare variants via deep
-  banks and rover cores) and 30 medals in Bronze/Silver/Gold tiers —
-  90 tiers in the all-sector Star Atlas (every sector's 16 worlds lit as
+- **Collection**: 80 specimens (one per world, rare variants via deep
+  banks and rover cores) and 38 medals in Bronze/Silver/Gold tiers —
+  114 tiers in the all-sector Star Atlas (every sector's 20 worlds lit as
   you chart them, with per-sector counts).
 - **Route Ledger forecast**: every plotted course shows distance, fuel
   forecast, ETA, survey+cargo payout, market multiplier, rival-race risk
-  and a 3-stop route chain with payout bars — the expedition ledger in
-  the HUD tracks worlds/specimens/medals/contracts at a glance.
+  with a live race bar, a payout-vs-fuel forecast graph, and a 3-stop
+  route chain — the expedition ledger in the HUD tracks per-sector
+  worlds, specimens, medal tiers, artifacts and contracts at a glance.
 - **12-day expedition clock** with end-of-day summaries; modes:
   Expedition, Endless Drift, Daily Seed, Ironman. Projected S/A/B/C rank
   live in the HUD.
