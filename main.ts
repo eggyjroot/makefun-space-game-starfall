@@ -1,9 +1,9 @@
-// STARFALL SURVEY 3D — 80 worlds, 4 sectors, 3 hulls, 1 eclipse boss, rover landings,
-// 80 specimens, 114 medal tiers (Node 22, standard library only). The game is this
+// STARFALL SURVEY 3D — 96 worlds, 4 sectors, 3 hulls, 1 eclipse boss, rover landings,
+// 96 specimens, 114 medal tiers (Node 22, standard library only). The game is this
 // directory's game/ folder: static index.html + nine named src/ modules with a hand-written WebGL 3D engine
 // (custom GLSL procedural planets, nebula skies, smooth lathe-built ships/station/boss,
 // rover terrain, chase camera, particles, synthesized WebAudio) that opens in desktop
-// Chrome and plays offline with no network request. Chart 80 worlds across four
+// Chrome and plays offline with no network request. Chart 96 worlds across four
 // artifact-gated sectors, push chained Deep Scan Gambles, land rovers, work a living
 // market with crew and crafted modules, out-chart three rival captains, break the
 // Eclipse Warden, and recover 4 Ancient Artifacts within a 12-day expedition. This

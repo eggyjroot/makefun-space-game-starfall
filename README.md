@@ -1,4 +1,4 @@
-# STARFALL SURVEY 3D — 80 worlds, 4 sectors, 3 hulls, 1 eclipse boss, rover landings, 80 specimens, 114 medal tiers
+# STARFALL SURVEY 3D — 96 worlds, 4 sectors, 3 hulls, 1 eclipse boss, rover landings, 96 specimens, 114 medal tiers
 
 [![make.fun · best-space-exploration-game-20261204-1200](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
 [![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/eggyjroot/makefun-space-game-starfall/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
@@ -7,7 +7,7 @@
 
 A complete, offline **3D** space-exploration game in nine named source
 modules — hand-written WebGL engine, no libraries, no network requests. Chart
-**80 worlds across 4 sectors**, push **Deep Scan Gambles** with a rising
+**96 worlds across 4 sectors**, push **Deep Scan Gambles** with a rising
 chain multiplier, land a **rover** on alien surfaces, out-chart **three
 rival captains**, and break the **Eclipse Warden** guarding the final
 artifact. All names, lore, mechanics and visuals are original.
@@ -48,7 +48,7 @@ Station shop (hulls, crew, crafting) is mouse-driven in the dock panel.
 
 ## Objective
 
-- **Win:** recover all **4 Ancient Artifacts** and chart at least **40 worlds**
+- **Win:** recover all **4 Ancient Artifacts** and chart at least **48 worlds**
   within the 12-day expedition (Endless Drift continues after victory).
 - **Lose:** hull breach, stranded without fuel, or Day 12 ends short of the goal.
 - Artifacts open sector gates: Kepler-442 Reach → Vesperine Drift → Halcyon
@@ -89,7 +89,7 @@ Station shop (hulls, crew, crafting) is mouse-driven in the dock panel.
 - **Enemies & weather**: magpie scavenger drones strip uncharted worlds
   (pulse-lock to stop them), ion-veil wraiths drain heat capacity; solar
   storms, ion veils (heat ×2, payout +50%) and void calms (fuel ×0.5).
-- **Collection**: 80 specimens (one per world, rare variants via deep
+- **Collection**: 96 specimens (one per world, rare variants via deep
   banks and rover cores) and 38 medals in Bronze/Silver/Gold tiers —
   114 tiers in the all-sector Star Atlas (every sector's 20 worlds lit as
   you chart them, with per-sector counts).
